@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
+import React, { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { motion } from "motion/react";
 import {
@@ -500,8 +500,8 @@ function App() {
                         : stats[k] > 0
                           ? "Completed in " +
                             stats[k] +
-                            " circuit actions across attempts"
-                          : Math.abs(stats[k]) + " actions · Incomplete"}
+                            (stats[k] === 1 ? " circuit action" : " circuit actions across attempts")
+                          : Math.abs(stats[k]) + (stats[k] === -1 ? " action · Incomplete" : " actions · Incomplete")}
                     </p>
                   </div>
                 ))}
