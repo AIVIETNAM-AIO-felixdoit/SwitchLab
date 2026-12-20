@@ -59,8 +59,7 @@ import {
 } from "./circuit";
 import "@fontsource-variable/manrope";
 import "./studio.css";
-const Lab3D = lazy(() => import("./Table")),
-  Classic = lazy(() => import("./Classic"));
+const Lab3D = lazy(() => import("./Table"));
 const icons = {
   cell: BatteryFull,
   switch: ToggleRight,
@@ -1060,9 +1059,6 @@ function App() {
                 <button onClick={() => reset(initial())}>
                   Starter circuit
                 </button>
-                <button onClick={() => location.assign("/?classic")}>
-                  Classic lab · 3 guided experiments
-                </button>
               </>
             )}
             {modal === "New circuit" && (
@@ -1301,14 +1297,6 @@ function App() {
     </div>
   );
 }
-createRoot(document.getElementById("root")!).render(
-  new URLSearchParams(location.search).has("classic") ? (
-    <Suspense>
-      <Classic />
-    </Suspense>
-  ) : (
-    <App />
-  ),
-);
+createRoot(document.getElementById("root")!).render(<App />);
 if (import.meta.env.PROD)
   navigator.serviceWorker?.register("/sw.js").catch(() => {});

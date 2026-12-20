@@ -1,18 +1,8 @@
 ﻿import { useFrame } from "@react-three/fiber";
 import { CatmullRomCurve3, Vector3, Mesh } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { useMemo, useRef, useLayoutEffect } from "react";
+import { useMemo, useRef } from "react";
 type P = [number, number, number];
-type Props = {
-  closed: boolean;
-  connected: boolean;
-  extra: boolean;
-  current: number;
-  still: boolean;
-};
-const ink = "#303458",
-  gold = "#f8a539",
-  steel = "#adb8d2";
 export function Box({
   p,
   s,

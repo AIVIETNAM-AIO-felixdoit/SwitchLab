@@ -1,6 +1,6 @@
 {
   "name": "switchlab",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "A one-switch circuit lab for students who cannot drag wires.",
   "scripts": {
     "test": "node --experimental-strip-types --test tests/*.test.ts",

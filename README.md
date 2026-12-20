@@ -8,7 +8,6 @@
 
 - **[Workbench](https://switchlab-accessed.vercel.app/)** opens without an account.
 - **[Fan challenge](https://switchlab-accessed.vercel.app/?challenge=SL-6-fan-10)** starts from an empty board with a current target.
-- **[Classic lab](https://switchlab-accessed.vercel.app/?classic)** has three shorter experiments.
 - **[AccessED Hacks](https://accessed-hacks.devpost.com/)** inspired this solo project, developed in December 2026.
 
 ## The barrier
@@ -43,7 +42,7 @@ Teacher studio generates a code and shareable link from a load, voltage and resi
 - The scanner prioritizes likely actions after each choice. Its interval can be 0.9, 1.6, 2.4 or 4 seconds.
 - High contrast, reduced motion, optional sounds, labels and numeric readings let learners change how feedback appears. A text summary replaces 3D when WebGL 2 is unavailable.
 - Voice commands are optional. Browser speech recognition may send microphone audio to the browser vendor. It requires explicit activation for each command. Keyboard operation works offline.
-- After the first successful production load and cache installation, the lab can reopen offline. The workbench keeps up to 100 solution records in local storage. The classic lab uses IndexedDB separately. Clear each history before handing a shared browser to another learner. Settings and unfinished builds reset on reload.
+- After the first successful production load and cache installation, the lab can reopen offline. The workbench keeps up to 100 solution records in local storage. Clear progress before handing a shared browser to another learner. Settings and unfinished builds reset on reload.
 
 ## How it works
 
@@ -83,11 +82,11 @@ npm run build
 npx vite preview --port 4180
 ```
 
-Run `node tests/workbench.mjs`, `node tests/browser.mjs` and `node tests/academy.mjs` in a second terminal with Google Chrome installed. The scripts use fresh browser contexts and write screenshots to the ignored work directory.
+Run `node tests/workbench.mjs` and `node tests/academy.mjs` in a second terminal with Google Chrome installed. The scripts use fresh browser contexts and write screenshots to the ignored work directory.
 
 | Check | Observed result |
 |---|---|
-| Automated model tests | 26 passed, including a solution for each Academy task |
+| Automated model tests | 18 passed, including a solution for each Academy task |
 | Empty board, Space-only build after starting the scan | Fan at A1, rheostat at A2, 0.40 A after reducing resistance |
 | Academy with WebGL disabled and a 180 ms scan interval injected by the test | 15 of 15 solved with Space alone |
 | Probe at A1 | 4.00 V |
@@ -102,4 +101,4 @@ These checks used desktop Chrome. I have yet to test physical switches, speech r
 
 ## Credits
 
-I built the scan controls, circuit model, lesson checks and procedural parts for this project. The classic lab preserves the first iteration. Dependencies include React, Three.js, React Three Fiber, Motion, Vite, Tailwind CSS and Playwright. Icons come from Lucide (ISC). Fontsource packages Manrope (SIL OFL 1.1). The [lockfile](package-lock.json) records dependency versions. All circuit examples are synthetic.
+I built the scan controls, circuit model, lesson checks and procedural parts for this project. Dependencies include React, Three.js, React Three Fiber, Motion, Vite, Tailwind CSS and Playwright. Icons come from Lucide (ISC). Fontsource packages Manrope (SIL OFL 1.1). The [lockfile](package-lock.json) records dependency versions. All circuit examples are synthetic.
