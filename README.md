@@ -1,4 +1,4 @@
-![SwitchLab. One key. Three experiments.](docs/cover.png)
+![SwitchLab. Build circuits with one key.](docs/cover.png)
 
 # SwitchLab
 
@@ -6,55 +6,76 @@
 
 [![Live lab](https://img.shields.io/badge/Open-SwitchLab-603ce4)](https://switchlab-accessed.vercel.app/) ![React](https://img.shields.io/badge/React-19-23597c) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6) ![AccessED Hacks](https://img.shields.io/badge/AccessED-Hacks-623be7)
 
-- **[Live lab](https://switchlab-accessed.vercel.app/)** opens without an account.
-- **[AccessED Hacks](https://accessed-hacks.devpost.com/)** inspired this solo prototype, built in December 2026.
-- **[Browser test](tests/browser.mjs)** replays the three tasks with Space.
+- **[Workbench](https://switchlab-accessed.vercel.app/)** opens without an account.
+- **[Fan challenge](https://switchlab-accessed.vercel.app/?challenge=SL-6-fan-10)** starts from an empty board with a current target.
+- **[Classic lab](https://switchlab-accessed.vercel.app/?classic)** has three shorter experiments.
+- **[AccessED Hacks](https://accessed-hacks.devpost.com/)** inspired this solo project, developed in December 2026.
 
 ## The barrier
 
-A student can predict what happens when a switch closes. A simulation that requires holding a pointer down, moving to another terminal and releasing it precisely can prevent that student from testing the prediction.
+A learner knows where a wire should go. The simulation requires holding down a pointer, moving it across the screen and releasing it on a tiny terminal. A learner who can reliably activate one switch should be able to decide where the wire goes and observe the same result.
 
-In SwitchLab, press **Space**, wait for **Close switch** to be outlined and press **Space** again. The meter moves from 0.00 to 0.60 A. You can make that choice with a single switch mapped to Space.
+Open the workbench and press **Space**. When the outline reaches **Close switch**, press again. The lamp lights up and a fan spins. The two branch currents add to 0.90 A. All controls participate in the scan, including Pause. Escape stops scanning. Tab and Enter work separately.
 
-![The closed circuit and its meter](docs/lab.png)
+![Two parallel branches with a fan, a rheostat and a bulb](docs/lab.png)
 
-## Three experiments
+## Build and investigate
 
-1. Light the bulb. Follow the path through the battery, lamp and switch.
-2. Keep the same battery and halve the current. Compare the glow and meter after adding resistance.
-3. Find two breaks in the circuit. Closing the switch alone leaves the current at zero. Reconnect the loose wire to restore the path.
+Select **New circuit** and **Empty board**. Press Space once to begin scanning and once per selection.
 
-Progress counts circuit changes through the first successful solution across attempts. It records task completion. It cannot tell whether a learner understood the physics.
+1. Choose Battery, Fan and A1. Put the Rheostat at A2.
+2. Connect wires adds a common return switch. Close it. A 6 V source drives 0.30 A through two 10 Ω loads.
+3. Choose Less resistance. The fan now gets 4 V and the rheostat gets 2 V. Select Supply on the meter to probe either part. The current is 0.40 A.
+4. Open Plot to compare up to 12 recent states. Break a connection under Edit wiring. Look for the change in current and use Undo to test your prediction.
 
-## Inclusive controls
+The back row A and front row B form two parallel branches. Each accepts up to three series loads. Selecting an occupied socket replaces its part and clears the row's connections. X-ray shows paths through loads. Rotate the board or switch to a top view to inspect the wiring.
 
-Scanning starts with the experiment actions. The moving outline also moves keyboard focus. Press Space to select, or wait for another cycle. Pause is part of the scan. Escape stops it immediately. Tab and Enter work independently. Settings cycle through 1, 1.8, 2.6 and 4 seconds per target. Reduced motion stops the current markers. Text labels and meter readings work with audio muted. A text view replaces the 3D scene when WebGL 2 is unavailable.
+![Current paths in X-ray mode](docs/xray.png)
 
-The production service worker caches the lab after a successful first load. Progress stays in IndexedDB on this browser. On a shared device, open Progress and select Clear progress twice before handing it over.
+## Learning and teaching
+
+The Academy has 15 experiments. Start with continuity, then explore voltage division, parallel paths and fault isolation. The final task asks for a 0.40 A fan circuit from a blank board. Progress groups solutions by topic and records how many changes each solution took. Completion measures task performance only.
+
+Teacher studio generates a code and shareable link from a load, voltage and resistance. For example, `SL-6-fan-10` asks for 0.300 A with a 6 V supply. The browser validates the code locally. The code contains the target settings, so it is intended for practice.
+
+## Inclusive controls and privacy
+
+- The scanner prioritizes likely actions after each choice. Its interval can be 0.9, 1.6, 2.4 or 4 seconds.
+- High contrast, reduced motion, optional sounds, labels and numeric readings let learners change how feedback appears. A text summary replaces 3D when WebGL 2 is unavailable.
+- Voice commands are optional. Browser speech recognition may send microphone audio to the browser vendor. It requires explicit activation for each command. Keyboard operation works offline.
+- After the first successful production load and cache installation, the lab can reopen offline. The workbench keeps up to 100 solution records in local storage. The classic lab uses IndexedDB separately. Clear each history before handing a shared browser to another learner. Settings and unfinished builds reset on reload.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Space or click] --> B[React controls]
-  B --> C[Series circuit model]
-  C --> D[Three.js scene]
-  C --> E[Meter and feedback]
-  E --> F[Local progress]
+ A[Space, pointer or speech] --> B[Workbench state]
+ B --> C[DC solver]
+ C --> D[3D scene and meter]
+ C --> E[Challenge checks]
+ B --> F[Measurement history]
+ E --> G[Local progress]
 ```
 
-[Controls](src/main.tsx) pass switch, wire and resistor states to [the model](src/model.ts). The [3D scene](src/Bench.tsx) draws the same state with procedural meshes. The battery is an ideal 6 V source. With a continuous path, current is 6 divided by load resistance. A fixed 10 Ω lamp dissipates 3.6 W alone and 0.9 W with another 10 Ω in series. The glow and dot speed are illustrations. Real lamps heat up and change resistance.
+[The workbench](src/main.tsx) uses the same [solver](src/circuit.ts) for feedback, [3D components](src/Table.tsx), [graphs](src/Trace.tsx) and challenge checks. In each connected branch, the solver divides battery voltage by the sum of load resistances. It adds branch currents at the source and uses the current in each row to calculate individual voltage drops.
 
-## Run locally
+| Feature | Scope |
+|---|---|
+| Wiring | Six fixed sockets, a battery and a common switch. Wire segments join adjacent occupied terminals in each branch. |
+| Measurements | Ideal DC calculations. A component probe reports its voltage drop. The supply Ω reading is the effective load while current flows. |
+| Devices | Fan, motor, lamp, LED module and buzzer use illustrative resistive equivalents. Rotor speed and light intensity are teaching cues. |
+| Capacitors | Fully charged DC limit only. Identical capacitors in one branch share voltage equally. No charging transient or retained charge. |
 
-Use Node.js 22.23 or newer and npm. No environment variables, API keys or backend are needed.
+## Run and verify
+
+Use Node.js 22.23 or newer with npm. No secrets or environment variables are required.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-For a production check, run the following commands and leave the preview server running.
+For a production check, leave the preview server running after the build.
 
 ```sh
 npm test
@@ -62,22 +83,23 @@ npm run build
 npx vite preview --port 4180
 ```
 
-With Google Chrome installed, run `node tests/browser.mjs` in a second terminal. This writes gallery images under submission/.
+Run `node tests/workbench.mjs`, `node tests/browser.mjs` and `node tests/academy.mjs` in a second terminal with Google Chrome installed. The scripts use fresh browser contexts and write screenshots to the ignored work directory.
 
-## Checks and limits
-
-| Chrome or model check | Result |
+| Check | Observed result |
 |---|---|
-| Switch, wire and resistor combinations | 8 of 8 passed |
-| Space-only path from first load to progress | 3 of 3 tasks completed |
-| Reload offline and read saved progress | 3 completions retained |
-| Clear progress | 0 completions left |
-| 360 px viewport | No horizontal overflow in the completed first task |
+| Automated model tests | 26 passed, including a solution for each Academy task |
+| Empty board, Space-only build after starting the scan | Fan at A1, rheostat at A2, 0.40 A after reducing resistance |
+| Academy with WebGL disabled and a 180 ms scan interval injected by the test | 15 of 15 solved with Space alone |
+| Probe at A1 | 4.00 V |
+| Offline reload | Shared challenge opened and two completed lessons remained available |
+| Narrow viewport | No horizontal overflow at 360 CSS pixels in the assignment view |
 
-The first offline test loaded HTML but missed cached scripts on the local preview server. The server varied responses by request headers. For the lab’s static files the worker now matches by URL across those header differences. An early layout also put labels over the return wire. Moving them below the circuit keeps the broken connection visible.
+## Lessons from testing
 
-These are automated checks on desktop Chrome. Physical switches, screen readers, older phones and classroom use still need testing. My next question for learners is whether restarting the scan at the first action saves time or makes repeated selections harder.
+Early wire ends stopped just before the terminals in the 3D view. Adding visible junctions made it possible to trace the two branches. A second problem appeared when an offline reload retrieved HTML but missed cached scripts. Static asset matching now ignores differences in request headers, and challenge URLs use the cached app shell.
+
+These checks used desktop Chrome. I have yet to test physical switches, speech recognition across browsers, screen readers, older phones or learning outcomes in a classroom. I would next compare scan orders with learners and measure how often they miss their intended target.
 
 ## Credits
 
-I built the scanner, lesson logic, circuit model and 3D parts for this project. React, React Three Fiber, Three.js, Motion, Vite, Tailwind CSS and Playwright provide rendering, tooling and tests. Icons come from Lucide (ISC), and Manrope is bundled through Fontsource (SIL OFL 1.1). The lab uses synthetic circuit states and no student records. See [the lockfile](package-lock.json) for dependency versions.
+I built the scan controls, circuit model, lesson checks and procedural parts for this project. The classic lab preserves the first iteration. Dependencies include React, Three.js, React Three Fiber, Motion, Vite, Tailwind CSS and Playwright. Icons come from Lucide (ISC). Fontsource packages Manrope (SIL OFL 1.1). The [lockfile](package-lock.json) records dependency versions. All circuit examples are synthetic.

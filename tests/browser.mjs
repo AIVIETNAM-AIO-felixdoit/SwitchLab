@@ -1,7 +1,7 @@
 ﻿import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
-mkdirSync("submission/gallery", { recursive: true });
+mkdirSync("work/classic/gallery", { recursive: true });
 const b = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],
@@ -11,14 +11,16 @@ try {
   const p = await c.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.goto(process.argv[2] || "http://localhost:4180");
+  await p.goto(
+    new URL("/?classic", process.argv[2] || "http://localhost:4180").href,
+  );
   await p.waitForSelector("canvas");
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   const check = async (t) =>
     p.getByText(t, { exact: true }).first().waitFor({ timeout: 8000 });
   const shot = async (name) => {
     await p.waitForTimeout(1300);
-    await p.screenshot({ path: "submission/gallery/" + name + ".png" });
+    await p.screenshot({ path: "work/classic/gallery/" + name + ".png" });
   };
   const space = async (label) => {
     if (label)
@@ -68,7 +70,7 @@ try {
   await p.getByText("Close switch").click();
   await check("0.60 A");
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 360));
-  await p.screenshot({ path: "submission/mobile.png", fullPage: true });
+  await p.screenshot({ path: "work/classic/mobile.png", fullPage: true });
   assert.deepEqual(errors, []);
   console.log("Passed all 3, offline reload, storage, clear, 360 px");
 } finally {
