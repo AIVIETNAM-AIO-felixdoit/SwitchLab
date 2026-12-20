@@ -1,0 +1,10 @@
+work
+video
+submission
+docs
+HACKATHON.md
+tests
+*.log
+.git
+node_modules
+dist
